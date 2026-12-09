@@ -4,135 +4,158 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>글자 수 세기</title>
-<meta name="claude:search" content="자기소개서나 원고의 글자 수를 실시간으로 세어 주는 도구입니다. 공백 포함·제외 글자 수와 바이트 수, 단어·줄·문단 수, 원고지 매수를 보여 주고 목표 글자 수 대비 진행률을 막대로 표시합니다. 흰 바탕에 선명한 파란 포인트, 큼직한 굵은 숫자와 둥근 카드, 하단 고정 버튼을 쓴 모바일 금융 앱 같은 스타일의 글자수 세기, 바이트 계산기입니다.">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable.min.css">
+<meta name="claude:search" content="자기소개서나 원고의 글자 수를 실시간으로 세어 주는 도구입니다. 공백 포함·제외 글자 수와 바이트 수, 단어·줄·문단 수, 원고지 매수를 보여 주고 목표 글자 수 대비 진행률을 막대로 표시합니다. 초록 테두리의 큰 입력창과 연회색 바탕 위 정보 박스로 구성된 포털 사이트 검색 화면 같은 스타일의 글자수 세기, 바이트 계산기입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 친근하고 짧은 말투, 한 화면에 하나의 핵심 숫자
-   IDEA: 모바일 금융 앱의 잔액 화면. 글자 수가 잔액처럼 크게 찍히고 아래에 내역 카드가 이어짐
-   PICTURE: 맨 위 거대한 파란 숫자와 남은 글자 진행 막대
-   COLOUR and TYPE: 흰 바탕, 회색 구역 #f2f4f6, 잉크 #191f28, 파랑 #3182f6; Pretendard 굵게
-   LAYOUT: 폭 640px 한 줄 흐름, 큰 둥근 카드들, 화면 아래 고정된 넓은 파란 버튼 */
+/* VOICE: 정보를 촘촘하고 반듯하게 정리하는 포털 화면, 군더더기 없는 안내형 문구
+   IDEA: 포털 검색 첫 화면과 검색 결과의 정보 박스. 입력창이 굵은 초록 테두리의 검색창처럼 보이고 아래에 결과 박스가 이어짐
+   PICTURE: 초록 테두리 입력창 바로 아래의 결과 요약 박스(큰 숫자 4개)
+   COLOUR and TYPE: 흰 상단, 연회색 #f5f6f7 바탕, 잉크 #222, 초록 #03c75a; Noto Sans KR
+   LAYOUT: 상단 흰 헤더(제목+입력창), 아래 본문 2열(결과 박스 / 오른쪽 사이드 박스), 860px 아래 1열 */
 :root{color-scheme:light dark;
- --bg:light-dark(#ffffff,#17171c);--gray:light-dark(#f2f4f6,#101013);--card:light-dark(#ffffff,#202027);
- --ink:light-dark(#191f28,#f2f4f6);--sub:light-dark(#4e5968,#c3c8d0);--mute:light-dark(#8b95a1,#8b95a1);
- --line:light-dark(#e5e8eb,#2c2c35);--fill:light-dark(#f2f4f6,#2c2c35);
- --blue:light-dark(#3182f6,#4c94ff);--bluebg:light-dark(#e8f3ff,#1b2a44);--red:light-dark(#f04452,#ff5d6a)}
+ --bg:light-dark(#f5f6f7,#151617);--top:light-dark(#ffffff,#1e1f21);--box:light-dark(#ffffff,#1e1f21);
+ --ink:light-dark(#222222,#e9eaec);--sub:light-dark(#505050,#b5b8bd);--mute:light-dark(#888c92,#8a8e94);
+ --line:light-dark(#e3e5e8,#323438);--fill:light-dark(#f5f6f7,#2a2c2f);
+ --green:light-dark(#03c75a,#19d46b);--gdeep:light-dark(#00a84a,#19d46b);--gbg:light-dark(#eafaf1,#163322);--red:light-dark(#f2463d,#ff6a62)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--gray);color:var(--ink);font:17px/1.55 "Pretendard Variable",Pretendard,-apple-system,system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
-.wrap{max-width:640px;margin:0 auto;padding:0 16px 120px}
-.top{background:var(--bg);margin:0 -16px;padding:clamp(32px,6vw,56px) 24px 28px;border-radius:0 0 28px 28px}
-.top .eyebrow{font-size:17px;font-weight:600;color:var(--sub);margin:0 0 6px}
-.big{font-size:clamp(48px,12vw,72px);line-height:1.05;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--ink)}
-.big small{font-size:.45em;font-weight:700;margin-left:4px;letter-spacing:-.02em}
-.top .sub{margin:10px 0 0;font-size:16px;color:var(--mute)}
-.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:22px}
-.chip{background:var(--fill);border-radius:16px;padding:14px}
-.chip .lbl{font-size:13px;color:var(--mute);margin:0 0 4px;font-weight:500}
-.chip .n{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.chip .n small{font-size:13px;font-weight:600;color:var(--sub);margin-left:2px}
-.card{background:var(--card);border-radius:24px;padding:24px;margin-top:12px}
-h2{font-size:20px;font-weight:700;letter-spacing:-.02em;margin:0 0 16px}
-.sheet{padding:0;overflow:hidden}
-.sheet h2{padding:24px 24px 0;margin:0}
-textarea{display:block;width:100%;min-height:360px;resize:vertical;border:0;outline:0;margin:14px 0 0;padding:4px 24px 20px;font:inherit;font-size:17px;line-height:1.7;color:var(--ink);background:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Noto Sans KR",-apple-system,system-ui,"Malgun Gothic",sans-serif;overflow-x:clip}
+.inner{max-width:1080px;margin:0 auto;padding:0 max(3vw,16px)}
+header{background:var(--top);border-bottom:1px solid var(--line);padding:28px 0 32px}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand h1{margin:0;font-size:clamp(26px,3.6vw,32px);font-weight:800;letter-spacing:-.03em;color:var(--green)}
+.brand span{color:var(--mute);font-size:14px}
+.search{border:3px solid var(--green);border-radius:12px;background:var(--top);overflow:hidden;box-shadow:0 2px 10px -4px color-mix(in srgb,var(--green) 40%,transparent)}
+textarea{display:block;width:100%;min-height:260px;resize:vertical;border:0;outline:0;padding:18px 20px;font:inherit;font-size:17px;line-height:1.75;color:var(--ink);background:transparent}
 textarea::placeholder{color:var(--mute)}
-.sheet:focus-within{box-shadow:0 0 0 2px var(--blue)}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;padding:0 20px 20px}
-.foot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)}
-.foot span{padding:14px 8px;text-align:center;font-size:13px;color:var(--mute)}
-.foot b{display:block;font-size:17px;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
-button,select,input{font:inherit;color:var(--ink);letter-spacing:inherit}
-.btn{min-height:44px;padding:0 16px;border:0;background:var(--fill);color:var(--sub);border-radius:12px;cursor:pointer;white-space:nowrap;font-size:15px;font-weight:600;transition:transform .12s ease,filter .12s}
-.btn:hover{filter:brightness(.96)}.btn:active{transform:scale(.96)}
-.btn.soft{background:var(--bluebg);color:var(--blue)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px}
-th,td{padding:12px 0;text-align:right;white-space:nowrap}
-th{font-weight:500;color:var(--mute);font-size:13px;padding-top:0}
-td.k{text-align:left;color:var(--sub);font-weight:500}
-td:not(.k){font-weight:700}
-.seg{display:flex;background:var(--fill);border-radius:14px;padding:4px;margin-top:16px}
-.seg button{flex:1;min-height:40px;border:0;background:transparent;cursor:pointer;border-radius:10px;font-size:15px;font-weight:600;color:var(--mute)}
-.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.note{font-size:14px;color:var(--mute);margin:12px 0 0;line-height:1.5}
-.goal{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.goal input{width:130px;min-height:52px;padding:0 14px;border:0;border-radius:14px;background:var(--fill);font-size:20px;font-weight:700;text-align:right}
-.goal select{flex:1;min-height:52px;padding:0 12px;border:0;border-radius:14px;background:var(--fill);font-size:16px;font-weight:600;color:var(--sub)}
-#presets{margin-top:10px}
-#presets .btn{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
-.bar{height:10px;background:var(--fill);border-radius:99px;overflow:hidden;margin:20px 0 10px}
-.bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.sbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:var(--fill)}
+.sbar .sp{flex:1}
+.live{font-size:14px;color:var(--sub)}
+.live b{color:var(--gdeep);font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:var(--ink)}
+.btn{min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--box);border-radius:8px;cursor:pointer;white-space:nowrap;font-size:14px;font-weight:500}
+.btn:hover{border-color:var(--mute)}
+.btn.go{background:var(--green);border-color:var(--green);color:#fff;font-weight:700;padding:0 20px}
+.btn.go:hover{background:var(--gdeep)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+main{padding:20px 0 48px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--box);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:12px}
+.box h2{font-size:17px;font-weight:700;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.box h2::before{content:"";width:4px;height:16px;background:var(--green);border-radius:2px}
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:8px}
+.res div{padding:16px 14px;border-left:1px solid var(--line)}
+.res div:first-child{border-left:0;background:var(--gbg)}
+.res p{margin:0 0 4px;font-size:13px;color:var(--mute)}
+.res .n{font-size:clamp(26px,3.4vw,34px);font-weight:800;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.res div:first-child .n{color:var(--gdeep)}
+.res .n small{font-size:14px;font-weight:500;color:var(--sub);margin-left:2px}
+@media(max-width:600px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}.res div:nth-child(3){border-left:0}.res div:nth-child(n+3){border-top:1px solid var(--line)}}
+.meta{display:flex;flex-wrap:wrap;gap:4px 0;margin:14px 0 0;padding:0;list-style:none;font-size:14px;color:var(--sub)}
+.meta li{padding:0 12px;border-left:1px solid var(--line)}.meta li:first-child{padding-left:0;border-left:0}
+.meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px;border-top:2px solid var(--ink)}
+th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:500;color:var(--sub);background:var(--fill);font-size:13px}
+td.k{text-align:left;font-weight:500}
+.seg{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.seg button{min-height:38px;padding:0 14px;border:1px solid var(--line);background:var(--box);border-radius:99px;cursor:pointer;font-size:14px;color:var(--sub)}
+.seg button[aria-pressed=true]{border-color:var(--green);color:var(--gdeep);background:var(--gbg);font-weight:700}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.goal{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.goal input{width:110px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--box);font-size:16px;text-align:right}
+.goal select{flex:1;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--box);font-size:14px}
+#presets{margin-top:8px}
+#presets .btn{min-height:32px;padding:0 10px;font-size:13px;border-radius:99px}
+.bar{height:8px;background:var(--fill);border-radius:99px;overflow:hidden;margin:16px 0 8px}
+.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s ease}
 .bar.over i{background:var(--red)}
-.gmsg{font-size:15px;color:var(--sub);margin:0;font-weight:500}
+.gmsg{font-size:14px;color:var(--sub);margin:0}
 .gmsg.over{color:var(--red);font-weight:700}
-.privacy{text-align:center;color:var(--mute);font-size:13px;margin:24px 0 0}
-.cta{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--gray) 70%,transparent)}
-.cta div{max-width:608px;margin:0 auto}
-.cta button{width:100%;min-height:56px;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:17px;font-weight:700;cursor:pointer;transition:transform .12s ease,filter .12s}
-.cta button:hover{filter:brightness(.95)}.cta button:active{transform:scale(.98)}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:light-dark(#191f28,#f2f4f6);color:light-dark(#fff,#191f28);padding:10px 10px 10px 20px;border-radius:14px;display:none;gap:12px;align-items:center;font-size:15px;font-weight:500;z-index:9;max-width:calc(100% - 32px)}
+.tips{margin:0;padding-left:18px;color:var(--sub);font-size:14px}
+.tips li{margin:4px 0}
+footer{border-top:1px solid var(--line);background:var(--top);color:var(--mute);font-size:12px;text-align:center;padding:20px 16px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:light-dark(#222,#e9eaec);color:light-dark(#fff,#222);padding:9px 10px 9px 18px;border-radius:8px;display:none;gap:10px;align-items:center;font-size:14px;z-index:9;max-width:calc(100% - 32px)}
 .toast.show{display:flex}
-.toast button{background:none;border:0;color:#4c94ff;font-weight:700;min-height:34px;padding:0 8px;cursor:pointer}
-@media(prefers-reduced-motion:reduce){.bar i,.btn,.cta button{transition:none}}
-@media(max-width:420px){.chips{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.chips .chip:first-child{grid-column:1/-1}.foot{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.toast button{background:none;border:0;color:#19d46b;font-weight:700;min-height:32px;padding:0 6px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(max-width:600px){textarea{min-height:220px;padding:14px 16px}.sbar .sp{display:none}.live{width:100%}}
 </style>
 </head>
 <body>
-<main class="wrap">
- <section class="top" aria-live="polite">
-  <p class="eyebrow">지금까지 쓴 글자</p>
-  <div class="big"><span id="c1">0</span><small>자</small></div>
-  <p class="sub">공백까지 모두 센 숫자예요</p>
-  <div class="chips">
-   <div class="chip"><p class="lbl">공백 빼고</p><div class="n"><span id="c2">0</span><small>자</small></div></div>
-   <div class="chip"><p class="lbl">바이트</p><div class="n"><span id="b1">0</span><small>B</small></div></div>
-   <div class="chip"><p class="lbl">공백 뺀 바이트</p><div class="n"><span id="b2">0</span><small>B</small></div></div>
+<header>
+ <div class="inner">
+  <div class="brand"><h1>글자 수 세기</h1><span>자기소개서·리포트 글자 수와 바이트를 바로 확인하세요</span></div>
+  <div class="search">
+   <textarea id="txt" spellcheck="true" placeholder="글자 수를 셀 내용을 입력하거나 붙여 넣으세요" aria-label="원고 입력"></textarea>
+   <div class="sbar">
+    <span class="live">공백 포함 <b id="c1b">0</b>자</span>
+    <span class="sp"></span>
+    <button class="btn" id="tidy" type="button" title="연속된 공백과 빈 줄을 하나로 줄이고 앞뒤 공백을 지웁니다">공백 정리</button>
+    <button class="btn" id="clear" type="button">초기화</button>
+    <button class="btn go" id="copy" type="button">전체 복사</button>
+   </div>
   </div>
- </section>
- <section class="card sheet" aria-label="원고 입력">
-  <h2>글을 붙여 넣어 주세요</h2>
-  <textarea id="txt" spellcheck="true" placeholder="여기에 입력하면 바로 세어 드릴게요"></textarea>
-  <div class="toolbar">
-   <button class="btn soft" id="tidy" type="button" title="연속된 공백과 빈 줄을 하나로 줄이고 앞뒤 공백을 지웁니다">공백 정리하기</button>
-   <button class="btn" id="clear" type="button">모두 지우기</button>
+ </div>
+</header>
+<main class="inner">
+ <div class="cols">
+  <div>
+   <section class="box" aria-live="polite">
+    <h2>글자 수 결과</h2>
+    <div class="res">
+     <div><p>공백 포함</p><div class="n"><span id="c1">0</span><small>자</small></div></div>
+     <div><p>공백 제외</p><div class="n"><span id="c2">0</span><small>자</small></div></div>
+     <div><p>바이트(공백 포함)</p><div class="n"><span id="b1">0</span><small>B</small></div></div>
+     <div><p>바이트(공백 제외)</p><div class="n"><span id="b2">0</span><small>B</small></div></div>
+    </div>
+    <ul class="meta"><li>단어 <b id="w">0</b></li><li>줄 <b id="l">0</b></li><li>문단 <b id="p">0</b></li><li>원고지(200자) <b id="m">0</b>매</li></ul>
+   </section>
+   <section class="box">
+    <h2>상세 정보</h2>
+    <table>
+     <thead><tr><th style="text-align:left">구분</th><th>글자</th><th>바이트</th></tr></thead>
+     <tbody>
+      <tr><td class="k">공백 포함</td><td><span id="c1t">0</span>자</td><td><span id="b1t">0</span> byte</td></tr>
+      <tr><td class="k">공백 제외</td><td><span id="c2t">0</span>자</td><td><span id="b2t">0</span> byte</td></tr>
+     </tbody>
+    </table>
+    <div class="seg" role="group" aria-label="바이트 계산 방식">
+     <button type="button" data-enc="euc" aria-pressed="true">한글 2byte</button>
+     <button type="button" data-enc="utf" aria-pressed="false">UTF-8 (한글 3byte)</button>
+    </div>
+    <p class="note" id="encnote"></p>
+   </section>
   </div>
-  <div class="foot">
-   <span>단어<b id="w">0</b></span><span>줄<b id="l">0</b></span><span>문단<b id="p">0</b></span><span>원고지<b><span id="m" style="padding:0;font-size:inherit;color:inherit">0</span>매</b></span>
-  </div>
- </section>
- <section class="card">
-  <h2>목표까지 얼마나 남았을까요?</h2>
-  <div class="goal">
-   <input id="goal" type="number" inputmode="numeric" min="1" step="50" value="1000" aria-label="목표 글자 수">
-   <select id="basis" aria-label="목표 기준">
-    <option value="c1">공백 포함 기준</option>
-    <option value="c2">공백 제외 기준</option>
-    <option value="b1">바이트 기준</option>
-   </select>
-  </div>
-  <div class="goal" id="presets"></div>
-  <div class="bar" id="bar"><i></i></div>
-  <p class="gmsg" id="gmsg"></p>
- </section>
- <section class="card">
-  <h2>자세히 볼게요</h2>
-  <table>
-   <thead><tr><th></th><th>글자</th><th>바이트</th></tr></thead>
-   <tbody>
-    <tr><td class="k">공백 포함</td><td><span id="c1b">0</span>자</td><td><span id="b1t">0</span> byte</td></tr>
-    <tr><td class="k">공백 제외</td><td><span id="c2t">0</span>자</td><td><span id="b2t">0</span> byte</td></tr>
-   </tbody>
-  </table>
-  <div class="seg" role="group" aria-label="바이트 계산 방식">
-   <button type="button" data-enc="euc" aria-pressed="true">한글 2byte</button>
-   <button type="button" data-enc="utf" aria-pressed="false">UTF-8 (3byte)</button>
-  </div>
-  <p class="note" id="encnote"></p>
- </section>
- <p class="privacy">쓴 글은 이 브라우저에만 저장되고, 어디로도 보내지 않아요.</p>
+  <aside>
+   <section class="box">
+    <h2>목표 글자 수</h2>
+    <div class="goal">
+     <input id="goal" type="number" inputmode="numeric" min="1" step="50" value="1000" aria-label="목표 글자 수">
+     <select id="basis" aria-label="목표 기준">
+      <option value="c1">공백 포함 기준</option>
+      <option value="c2">공백 제외 기준</option>
+      <option value="b1">바이트 기준</option>
+     </select>
+    </div>
+    <div class="goal" id="presets"></div>
+    <div class="bar" id="bar"><i></i></div>
+    <p class="gmsg" id="gmsg"></p>
+   </section>
+   <section class="box">
+    <h2>알아두세요</h2>
+    <ul class="tips">
+     <li>공백 포함 글자 수에는 띄어쓰기와 줄바꿈이 모두 들어갑니다.</li>
+     <li>채용 사이트마다 바이트 계산 방식이 다를 수 있으니 제출 전 한 번 더 확인하세요.</li>
+     <li>입력한 내용은 이 브라우저에만 저장되며 외부로 전송되지 않습니다.</li>
+    </ul>
+   </section>
+  </aside>
+ </div>
 </main>
-<div class="cta"><div><button id="copy" type="button">전체 복사하기</button></div></div>
+<footer>글자 수 세기 · 개인 실습용 페이지</footer>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button type="button" id="undo" hidden>되돌리기</button></div>
 <script>
 {
@@ -140,8 +163,8 @@ const $=id=>document.getElementById(id);
 const txt=$('txt'),fmt=n=>n.toLocaleString('ko-KR');
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let enc=store.get('cc-enc')||'euc';
-const notes={euc:'한글·한자 등 2byte, 영문·숫자·공백 1byte, 줄바꿈 2byte(CRLF)로 계산해요. 채용 사이트 입력칸에서 흔히 쓰는 방식이에요.',
- utf:'UTF-8 기준: 영문 1byte, 한글 3byte, 이모지 4byte, 줄바꿈 1byte로 계산해요.'};
+const notes={euc:'한글·한자 등 2byte, 영문·숫자·공백 1byte, 줄바꿈 2byte(CRLF)로 계산합니다. 채용 사이트 입력칸에서 흔히 쓰는 방식입니다.',
+ utf:'UTF-8 기준: 영문 1byte, 한글 3byte, 이모지 4byte, 줄바꿈 1byte로 계산합니다.'};
 function bytes(s){
  let n=0;
  for(const ch of s){
@@ -164,18 +187,18 @@ function stats(s){
 }
 function render(){
  const s=txt.value,r=stats(s);
- $('c1').textContent=fmt(r.c1);$('c1b').textContent=fmt(r.c1);$('c2').textContent=fmt(r.c2);
+ $('c1').textContent=fmt(r.c1);$('c1b').textContent=fmt(r.c1);$('c1t').textContent=fmt(r.c1);$('c2').textContent=fmt(r.c2);
  $('b1').textContent=fmt(r.b1);$('b2').textContent=fmt(r.b2);$('b1t').textContent=fmt(r.b1);$('b2t').textContent=fmt(r.b2);$('c2t').textContent=fmt(r.c2);
  $('w').textContent=fmt(r.w);$('l').textContent=fmt(r.l);$('p').textContent=fmt(r.p);$('m').textContent=fmt(r.m);
  const g=Math.max(0,parseInt($('goal').value,10)||0),basis=$('basis').value,cur=r[basis];
  const unit=basis==='b1'?'byte':'자',bar=$('bar'),msg=$('gmsg');
- if(!g){bar.querySelector('i').style.width='0';msg.textContent='목표 글자 수를 입력해 주세요.';msg.className='gmsg';bar.className='bar';return}
+ if(!g){bar.querySelector('i').style.width='0';msg.textContent='목표 글자 수를 입력하세요.';msg.className='gmsg';bar.className='bar';return}
  const pct=Math.min(100,cur/g*100);
  bar.querySelector('i').style.width=pct+'%';
  const over=cur>g;
  bar.className='bar'+(over?' over':'');
  msg.className='gmsg'+(over?' over':'');
- msg.textContent=over?`${fmt(cur-g)}${unit} 넘었어요 (${fmt(cur)} / ${fmt(g)}${unit})`
+ msg.textContent=over?`${fmt(cur-g)}${unit} 초과 (${fmt(cur)} / ${fmt(g)}${unit})`
   :`${fmt(cur)} / ${fmt(g)}${unit} · ${Math.floor(cur/g*100)}% · ${fmt(g-cur)}${unit} 남음`;
 }
 function setEnc(e){
@@ -200,15 +223,15 @@ document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',(
 $('presets').innerHTML=[500,700,1000,1500,2000].map(n=>`<button type="button" class="btn" data-n="${n}">${fmt(n)}</button>`).join('');
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('goal').value=b.dataset.n;store.set('cc-goal',b.dataset.n);render()});
 $('copy').addEventListener('click',async()=>{
- if(!txt.value){toast('복사할 내용이 없어요.');return}
- try{await navigator.clipboard.writeText(txt.value);toast('전체 내용을 복사했어요.')}
- catch(e){txt.select();toast('복사가 막혀 있어서 전체 선택해 뒀어요. Ctrl+C를 눌러 주세요.')}
+ if(!txt.value){toast('복사할 내용이 없습니다.');return}
+ try{await navigator.clipboard.writeText(txt.value);toast('전체 내용을 복사했습니다.')}
+ catch(e){txt.select();toast('복사가 막혀 있어 전체 선택했습니다. Ctrl+C로 복사하세요.')}
 });
-$('clear').addEventListener('click',()=>{if(!txt.value)return;setText('','모두 지웠어요.');txt.focus()});
+$('clear').addEventListener('click',()=>{if(!txt.value)return;setText('','내용을 지웠습니다.');txt.focus()});
 $('tidy').addEventListener('click',()=>{
  const v=txt.value.replace(/[ \t 　]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n').trim();
- if(v===txt.value){toast('정리할 공백이 없어요.');return}
- setText(v,'공백을 정리했어요.');
+ if(v===txt.value){toast('정리할 공백이 없습니다.');return}
+ setText(v,'공백을 정리했습니다.');
 });
 $('undo').addEventListener('click',()=>{if(last===null)return;txt.value=last;last=null;save();render();$('toast').classList.remove('show')});
 const savedText=store.get('cc-text'),g=store.get('cc-goal'),bs=store.get('cc-basis');
